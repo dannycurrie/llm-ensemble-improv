@@ -46,4 +46,83 @@ export const AGENTS: AgentConfig[] = [
       },
     ],
   },
+  {
+    id: "mid",
+    synth: { oscillator: "square", detune: 0, filterHz: 2400, gain: 0.4 },
+    personality: [
+      "You play a bright, shimmering texture in the middle register.",
+      "Favour short, bright notes with space around them.",
+      "Contrast the others: if they slow down, dart; if they cluster, isolate one pitch.",
+    ].join(" "),
+    routineIntervalSec: [2.5, 5.5],
+    pitchRange: [48, 68],
+    rules: [
+      {
+        id: "mid-follows-thirds",
+        label: "when another agent plays midi > 45, respond a third higher",
+        predicate: { field: "pitch", op: ">", value: 45, fromOthers: true },
+        action: { kind: "transpose", semitones: 4 },
+        cooldownSec: 5,
+      },
+    ],
+  },
+  {
+    id: "rhythm",
+    synth: { oscillator: "sine", detune: 0, filterHz: 1000, gain: 0.5 },
+    personality: [
+      "You play a rhythmic texture in the low register.",
+      "Favour short, rhythmic notes with space around them.",
+      "Contrast the others: if they slow down, dart; if they cluster, isolate one pitch.",
+    ].join(" "),
+    routineIntervalSec: [2.5, 5.5],
+    pitchRange: [40, 60],
+    rules: [
+      {
+        id: "rhythm-follows-rhythm",
+        label: "when another agent plays a rhythmic pattern, respond with a rhythmic pattern",
+        predicate: { field: "pitch", op: ">", value: 45, fromOthers: true },
+        action: { kind: "transpose", semitones: 4 },
+        cooldownSec: 5,
+      },
+    ],
+  },
+  {
+    id: "harmony",
+    synth: { oscillator: "sine", detune: 0, filterHz: 1000, gain: 0.5 },
+    personality: [
+      "You play a harmony texture in the middle register.",
+      "Favour short, harmony notes with space around them.",
+      "Contrast the others: if they slow down, dart; if they cluster, isolate one pitch.",
+    ].join(" "),
+    routineIntervalSec: [2.5, 5.5],
+    pitchRange: [48, 68],
+    rules: [
+      {
+        id: "harmony-follows-harmony",
+        label: "when another agent plays a pattern, respond with a complementary pattern",
+        predicate: { field: "pitch", op: ">", value: 45, fromOthers: true },
+        action: { kind: "free", hint: "respond with a complementary pattern" },
+        cooldownSec: 5,
+      },
+    ],
+  },
+  {
+    id: "contrarian",
+    synth: { oscillator: "sine", detune: 0, filterHz: 1000, gain: 0.5 },
+    personality: [
+      "You play a contrarian texture in the high register.",
+      "Contrast the others: attempt to destabilize the texture.",
+    ].join(" "),
+    routineIntervalSec: [2.5, 5.5],
+    pitchRange: [64, 84],
+    rules: [
+      {
+        id: "contrarian-destabilizes",
+        label: "when another agent plays a pattern, destabilize the texture",
+        predicate: { field: "pitch", op: ">", value: 45, fromOthers: true },
+        action: { kind: "free", hint: "destabilize the texture" },
+        cooldownSec: 5,
+      },
+    ],
+  }
 ];
