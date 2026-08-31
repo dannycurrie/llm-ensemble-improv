@@ -21,13 +21,15 @@ const statusEl = document.querySelector<HTMLSpanElement>("#status")!;
 const debugRoot = document.querySelector<HTMLDivElement>("#debug")!;
 const editorRoot = document.querySelector<HTMLDivElement>("#editor")!;
 
-const editor = new AgentEditor(editorRoot, () => {
-  if (!session) statusEl.textContent = "idle — edits apply on Start";
-});
-
 interface Session {
   stop(): void;
 }
+
+let session: Session | null = null;
+
+const editor = new AgentEditor(editorRoot, () => {
+  if (!session) statusEl.textContent = "idle — edits apply on Start";
+});
 
 function startSession(real: boolean, configs: AgentConfig[]): Session {
   const log = new EventLog();
@@ -72,8 +74,6 @@ function startSession(real: boolean, configs: AgentConfig[]): Session {
     },
   };
 }
-
-let session: Session | null = null;
 
 startBtn.addEventListener("click", async () => {
   const configs = editor.getAgents();
