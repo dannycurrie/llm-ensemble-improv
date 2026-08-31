@@ -5,9 +5,11 @@ import { Scheduler } from "./scheduler.ts";
 import { Agent } from "./agent.ts";
 import { RuleWatcher } from "./rules/watcher.ts";
 import { DebugView } from "./ui/debugView.ts";
+import { AgentEditor } from "./ui/agentEditor.ts";
+import { validateAgents } from "./configStore.ts";
 import { makeMockDecision } from "./mockAgent.ts";
 import { makeRealDecision } from "./llmClient.ts";
-import { AGENTS } from "./config/agents.ts";
+import type { AgentConfig } from "./types.ts";
 
 const BRAIN_TICK_MS = 150;
 const RENDER_MS = 120;
@@ -17,17 +19,22 @@ const stopBtn = document.querySelector<HTMLButtonElement>("#stop")!;
 const useReal = document.querySelector<HTMLInputElement>("#useReal")!;
 const statusEl = document.querySelector<HTMLSpanElement>("#status")!;
 const debugRoot = document.querySelector<HTMLDivElement>("#debug")!;
+const editorRoot = document.querySelector<HTMLDivElement>("#editor")!;
+
+const editor = new AgentEditor(editorRoot, () => {
+  if (!session) statusEl.textContent = "idle — edits apply on Start";
+});
 
 interface Session {
   stop(): void;
 }
 
-function startSession(real: boolean): Session {
+function startSession(real: boolean, configs: AgentConfig[]): Session {
   const log = new EventLog();
   const scheduler = new Scheduler();
   const decide = real ? makeRealDecision() : makeMockDecision({ latencyMs: 400 });
 
-  const agents = AGENTS.map(
+  const agents = configs.map(
     (config, i) =>
       new Agent({
         config,
@@ -50,7 +57,7 @@ function startSession(real: boolean): Session {
   }, BRAIN_TICK_MS);
   const render = setInterval(() => view.render(), RENDER_MS);
 
-  statusEl.textContent = real ? "running (real LLM)" : "running (mock)";
+  statusEl.textContent = `running (${real ? "real LLM" : "mock"}) — ${agents.length} agents`;
 
   return {
     stop() {
@@ -69,9 +76,17 @@ function startSession(real: boolean): Session {
 let session: Session | null = null;
 
 startBtn.addEventListener("click", async () => {
+  const configs = editor.getAgents();
+  const errs = validateAgents(configs);
+  if (errs.length) {
+    statusEl.textContent = "fix editor problems first";
+    alert("Cannot start:\n\n" + errs.join("\n"));
+    return;
+  }
   await startAudio();
   session?.stop();
-  session = startSession(useReal.checked);
+  session = startSession(useReal.checked, structuredClone(configs));
+  editor.setEnabled(false);
   startBtn.disabled = true;
   stopBtn.disabled = false;
   useReal.disabled = true;
@@ -80,6 +95,7 @@ startBtn.addEventListener("click", async () => {
 stopBtn.addEventListener("click", () => {
   session?.stop();
   session = null;
+  editor.setEnabled(true);
   startBtn.disabled = false;
   stopBtn.disabled = true;
   useReal.disabled = false;

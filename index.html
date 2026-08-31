@@ -15,23 +15,48 @@
       }
       button {
         font: inherit;
-        padding: 0.4rem 0.9rem;
+        padding: 0.35rem 0.8rem;
         background: #2a2a2a;
         color: #eee;
         border: 1px solid #444;
         border-radius: 4px;
         cursor: pointer;
       }
-      button:hover { background: #333; }
+      button:hover:not(:disabled) { background: #333; }
+      button:disabled { opacity: 0.4; cursor: default; }
+      input, select, textarea {
+        font: inherit;
+        background: #1c1c1c;
+        color: #eee;
+        border: 1px solid #3a3a3a;
+        border-radius: 3px;
+        padding: 2px 4px;
+      }
+      input[type="number"] { width: 5.5em; }
+      textarea { width: 100%; resize: vertical; }
       #controls { display: flex; gap: 0.5rem; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; }
       #debug { display: grid; gap: 1rem; grid-template-columns: 1fr 1fr; }
-      .panel { border: 1px solid #333; border-radius: 4px; padding: 0.6rem; background: #161616; }
-      .panel h2 { margin: 0 0 0.4rem; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: #888; }
+      .panel { border: 1px solid #333; border-radius: 4px; padding: 0.6rem; background: #161616; margin-bottom: 1rem; }
+      .panel > h2 { margin: 0 0 0.4rem; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: #888; }
       table { border-collapse: collapse; width: 100%; }
       td, th { padding: 1px 6px; text-align: left; white-space: nowrap; }
       .bar { display: inline-block; height: 8px; background: #4a8; vertical-align: middle; }
       .starved { color: #e66; }
       .inflight { color: #eb4; }
+      .ok { color: #6b6; }
+
+      /* editor */
+      .ed-bar { display: flex; gap: 0.5rem; align-items: center; margin-bottom: 0.6rem; flex-wrap: wrap; }
+      .ed-agent { border: 1px solid #2e2e2e; border-radius: 4px; padding: 0.4rem 0.6rem; margin-bottom: 0.5rem; background: #181818; }
+      .ed-agent > summary { cursor: pointer; font-weight: bold; color: #cdd; margin: -0.1rem 0 0.3rem; }
+      .ed-grid { display: flex; flex-wrap: wrap; gap: 0.5rem 0.9rem; align-items: center; }
+      .ed-grid label, .ed-full { display: flex; flex-direction: column; gap: 1px; font-size: 11px; color: #999; }
+      .ed-full { margin: 0.4rem 0; }
+      .ed-chk { flex-direction: row !important; align-items: center; gap: 4px; }
+      .ed-rules { margin: 0.5rem 0; padding: 0.4rem; border: 1px dashed #333; border-radius: 4px; }
+      .ed-rules-hd { display: flex; gap: 0.5rem; align-items: center; color: #888; margin-bottom: 0.3rem; }
+      .ed-rule { padding: 0.4rem; margin: 0.3rem 0; background: #1d1d1d; border-radius: 3px; }
+      .ed-agent-actions { display: flex; gap: 0.5rem; margin-top: 0.3rem; }
     </style>
   </head>
   <body>
@@ -41,6 +66,14 @@
       <label><input type="checkbox" id="useReal" /> use real LLM</label>
       <span id="status">idle</span>
     </div>
+
+    <details class="panel" open>
+      <summary style="cursor: pointer; color: #888; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em;">
+        ensemble editor
+      </summary>
+      <div id="editor" style="margin-top: 0.6rem;"></div>
+    </details>
+
     <div id="debug"></div>
     <script type="module" src="/src/main.ts"></script>
   </body>

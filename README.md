@@ -15,6 +15,14 @@ npm run dev          # mock agents only (no API key needed) — http://localhost
 Click **Start** (a user gesture is required to unlock audio). Leave "use real
 LLM" unchecked to run the deterministic mock ensemble.
 
+### Editing the ensemble
+
+The **ensemble editor** panel edits agents live — synth params, register,
+personality, routine cadence, and reactive rules — plus add / duplicate /
+remove agents and rules. Edits persist to `localStorage` and take effect on the
+next **Start**; **Reset to defaults** restores `src/config/agents.ts`. The
+editor is disabled while a session runs.
+
 ### Real LLM path
 
 The Anthropic key never touches the browser — calls go through `/api/phrase`,
@@ -46,4 +54,6 @@ npm run typecheck
 | `src/registerSafety.ts` | Octave-folds pitches into range so reactive rules can't run away. |
 | `src/mockAgent.ts` / `src/llmClient.ts` | Swappable decision fns (offline vs real). |
 | `api/phrase.ts` | Key-holding proxy; structured output via `messages.parse`. |
-| `src/config/agents.ts` | The starting ensemble + hand-authored rules. |
+| `src/config/agents.ts` | The starting ensemble + hand-authored rules (editor defaults). |
+| `src/configStore.ts` | localStorage-backed working config: load / save / reset / validate. |
+| `src/ui/agentEditor.ts` | Live form editor for agents and rules. |
